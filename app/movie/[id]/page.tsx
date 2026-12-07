@@ -1,4 +1,5 @@
 import { getMovieDetail, getMedia, MediaItem, GenreItem } from '@/lib/tmdb';
+import { getRecommendations } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/VideoPlayer';
 import AdBanner from '@/components/AdBanner';
@@ -54,6 +55,8 @@ export default async function MovieDetail({
   const sidebarMovies = popularMovies
     .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
+  const recommendedMovies = await getRecommendations('movie', movieId);
+
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 pt-6 max-w-7xl mx-auto selection:bg-sky-500 selection:text-white pb-20">
@@ -185,6 +188,62 @@ export default async function MovieDetail({
           </div>
         </div>
       </div>
+    
+      {/* REKOMENDASI FILM TERKAIT */}
+      {Array.isArray(recommendedMovies) && recommendedMovies.length > 0 && (
+        <section className="mt-12 pt-8 border-t border-slate-900">
+          <div className="mb-5 flex items-center gap-2 select-none">
+            <span className="w-1.5 h-3.5 bg-sky-500 rounded-sm"></span>
+            <h2 className="text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-slate-300">
+              Recommended Movies For You
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
+            {recommendedMovies.map((item: MediaItem) => {
+              const recTitle = item.title || item.name || "Movie";
+              const recPoster = item.poster_path
+                ? item.poster_path.startsWith("http")
+                  ? item.poster_path
+                  : `https://image.tmdb.org/t/p/w500${item.poster_path}`
+                : "https://via.placeholder.com/500x750?text=No+Poster";
+              const recYear = (item.release_date || item.first_air_date || "N/A").split("-")[0];
+              const recSlug = recTitle
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/(^-|-$)+/g, "");
+
+              return (
+                <Link
+                  key={item.id}
+                  href={`/movie/${item.id}-${recSlug}`}
+                  className="group bg-slate-900/20 border border-slate-800/80 rounded-xl overflow-hidden hover:border-sky-500/50 transition-all duration-300 flex flex-col relative"
+                >
+                  <div className="relative aspect-[2/3] w-full overflow-hidden bg-slate-950">
+                    <img
+                      src={recPoster}
+                      alt={recTitle}
+                      loading="lazy"
+                      className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-amber-400 border border-slate-800">
+                      ★ {item.vote_average?.toFixed(1) || "N/A"}
+                    </div>
+                  </div>
+                  <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between gap-0.5">
+                    <h3 className="text-[11px] sm:text-xs font-bold text-slate-200 group-hover:text-sky-400 truncate transition duration-200">
+                      {recTitle}
+                    </h3>
+                    <span className="text-[9px] font-mono font-semibold text-slate-500 block">
+                      {recYear}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

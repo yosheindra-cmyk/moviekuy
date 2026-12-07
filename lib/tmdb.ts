@@ -133,3 +133,26 @@ export async function getTVDetail(id: string) {
     return null;
   }
 }
+
+export async function getRecommendations(
+  type: "movie" | "tv",
+  id: string,
+  language = "en-US"
+): Promise<MediaItem[]> {
+  try {
+    const res = await fetch(
+      `${TMDB_BASE_URL}/${type}/${id}/recommendations?api_key=${TMDB_API_KEY}&language=${language}&page=1`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) }
+    );
+    if (res.ok) {
+      const json = (await res.json()) as { results?: MediaItem[] };
+      if (json.results && json.results.length > 0) {
+        return json.results.slice(0, 12);
+      }
+    }
+    const fallback = await getMedia({ type, category: "popular", page: 1, language });
+    return fallback.slice(0, 12);
+  } catch {
+    return [];
+  }
+}

@@ -12,6 +12,7 @@ export default async function Home({
     country?: string;
     sort?: string;
     year?: string;
+    genre?: string;
     lang?: string;
   }>;
 }) {
@@ -23,6 +24,7 @@ export default async function Home({
   const selectedCountry = sp.country || '';
   const selectedSort = sp.sort || 'popular';
   const selectedYear = sp.year || '';
+  const selectedGenre = sp.genre || '';
   const selectedLang = sp.lang || 'en-US';
 
   const mediaItems = await getMedia({
@@ -32,6 +34,7 @@ export default async function Home({
     country: selectedCountry,
     sort: selectedSort,
     year: selectedYear,
+    genre: selectedGenre,
     language: selectedLang,
   });
 
@@ -44,6 +47,32 @@ export default async function Home({
     { code: 'ID', label: 'Indo' },
     { code: 'TH', label: 'Thailand' },
   ];
+
+  const genres =
+    type === 'tv'
+      ? [
+          { id: '', label: 'All Genres' },
+          { id: '10759', label: 'Action & Adventure' },
+          { id: '16', label: 'Animation' },
+          { id: '35', label: 'Comedy' },
+          { id: '80', label: 'Crime' },
+          { id: '18', label: 'Drama' },
+          { id: '9648', label: 'Mystery' },
+          { id: '10765', label: 'Sci-Fi & Fantasy' },
+        ]
+      : [
+          { id: '', label: 'All Genres' },
+          { id: '28', label: 'Action' },
+          { id: '12', label: 'Adventure' },
+          { id: '16', label: 'Animation' },
+          { id: '35', label: 'Comedy' },
+          { id: '80', label: 'Crime' },
+          { id: '18', label: 'Drama' },
+          { id: '27', label: 'Horror' },
+          { id: '10749', label: 'Romance' },
+          { id: '878', label: 'Sci-Fi' },
+          { id: '53', label: 'Thriller' },
+        ];
 
   const years = ['', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
 
@@ -66,6 +95,9 @@ export default async function Home({
     const y = overrides.year !== undefined ? overrides.year : selectedYear;
     if (y) params.set('year', y);
 
+    const g = overrides.genre !== undefined ? overrides.genre : selectedGenre;
+    if (g) params.set('genre', g);
+
     const l = overrides.lang !== undefined ? overrides.lang : selectedLang;
     if (l && l !== 'en-US') params.set('lang', l);
 
@@ -83,14 +115,18 @@ export default async function Home({
     if (searchQuery) return `Search Results: "${searchQuery}"`;
     const sortText = selectedSort === 'new' ? 'New Releases' : 'Popular';
     const yearText = selectedYear ? ` (${selectedYear})` : '';
+    const genreObj = genres.find((g) => g.id === selectedGenre);
+    const genreText = selectedGenre && genreObj ? ` · ${genreObj.label}` : '';
 
     if (selectedCountry) {
       const cName = countries.find((c) => c.code === selectedCountry)?.label || selectedCountry;
-      return `${sortText}${yearText} — ${cName}`;
+      return `${sortText}${yearText}${genreText} — ${cName}`;
     }
-    if (type === 'tv') return `${sortText}${yearText} — TV Series`;
-    return `${sortText}${yearText} — Movies`;
+    if (type === 'tv') return `${sortText}${yearText}${genreText} — TV Series`;
+    return `${sortText}${yearText}${genreText} — Movies`;
   };
+
+  const hasActiveFilters = Boolean(selectedCountry || selectedYear || selectedGenre || searchQuery);
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 md:p-8 max-w-7xl mx-auto pb-24">
@@ -98,8 +134,8 @@ export default async function Home({
         MovieKuy — Streaming Film HD dan Serial TV Subtitle Indonesia Gratis
       </h1>
 
-      {/* HEADER BERANDA: LOGO DI TENGAH DENGAN UKURAN PROPORSIONAL */}
-      <header className="grid grid-cols-1 md:grid-cols-3 items-center gap-5 border-b border-slate-900 pb-7 mb-8">
+      {/* HEADER BERANDA: LOGO DI TENGAH */}
+      <header className="grid grid-cols-1 md:grid-cols-3 items-center gap-5 border-b border-slate-900 pb-6 mb-6">
         <div className="hidden md:flex items-center">
           <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 select-none">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -161,6 +197,7 @@ export default async function Home({
             {selectedCountry && <input type="hidden" name="country" value={selectedCountry} />}
             {selectedSort && <input type="hidden" name="sort" value={selectedSort} />}
             {selectedYear && <input type="hidden" name="year" value={selectedYear} />}
+            {selectedGenre && <input type="hidden" name="genre" value={selectedGenre} />}
             {selectedLang !== 'en-US' && <input type="hidden" name="lang" value={selectedLang} />}
             <input
               type="text"
@@ -178,7 +215,7 @@ export default async function Home({
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex bg-slate-950/80 p-1 rounded-xl border border-slate-800/80 w-fit">
             <Link
-              href={buildUrl({ type: 'movie', page: '1' })}
+              href={buildUrl({ type: 'movie', genre: '', page: '1' })}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                 type === 'movie'
                   ? 'bg-sky-600 text-white shadow-sm'
@@ -188,7 +225,7 @@ export default async function Home({
               Movies
             </Link>
             <Link
-              href={buildUrl({ type: 'tv', page: '1' })}
+              href={buildUrl({ type: 'tv', genre: '', page: '1' })}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
                 type === 'tv'
                   ? 'bg-sky-600 text-white shadow-sm'
@@ -223,6 +260,15 @@ export default async function Home({
               </Link>
             </div>
           )}
+
+          {hasActiveFilters && (
+            <Link
+              href={type === 'tv' ? '/?type=tv' : '/'}
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-mono font-bold text-rose-400 hover:text-rose-300 bg-rose-950/30 border border-rose-800/40 transition"
+            >
+              Reset Filter ✕
+            </Link>
+          )}
         </div>
 
         <Link
@@ -233,48 +279,72 @@ export default async function Home({
         </Link>
       </div>
 
-      {/* BARIS 2: FILTER TAHUN & NEGARA MENYATU DALAM SATU BARIS RINGKAS */}
+      {/* BARIS 2: FILTER TAHUN, NEGARA & GENRE RINGKAS */}
       {!searchQuery && (
-        <div className="mb-4 bg-slate-900/30 px-3 py-2 rounded-xl border border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-2 select-none">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
-              YEAR:
-            </span>
-            {years.map((y) => {
-              const isActive = selectedYear === y;
-              return (
-                <Link
-                  key={y || 'all'}
-                  href={buildUrl({ year: y, page: '1' })}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
-                    isActive
-                      ? 'bg-sky-600/30 border-sky-400 text-white'
-                      : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {y === '' ? 'All' : y}
-                </Link>
-              );
-            })}
+        <div className="mb-4 bg-slate-900/30 px-3 py-2.5 rounded-xl border border-slate-800/80 flex flex-col gap-2 select-none">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
+                YEAR:
+              </span>
+              {years.map((y) => {
+                const isActive = selectedYear === y;
+                return (
+                  <Link
+                    key={y || 'all'}
+                    href={buildUrl({ year: y, page: '1' })}
+                    className={`px-2 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
+                      isActive
+                        ? 'bg-sky-600/30 border-sky-400 text-white'
+                        : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {y === '' ? 'All' : y}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
+                COUNTRY:
+              </span>
+              {countries.map((c) => {
+                const isActive = selectedCountry === c.code;
+                return (
+                  <Link
+                    key={c.code}
+                    href={buildUrl({ country: c.code, page: '1' })}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
+                      isActive
+                        ? 'bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/40 text-white'
+                        : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    }`}
+                  >
+                    {c.label}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-slate-800/60 pt-2">
             <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
-              COUNTRY:
+              GENRE:
             </span>
-            {countries.map((c) => {
-              const isActive = selectedCountry === c.code;
+            {genres.map((g) => {
+              const isActive = selectedGenre === g.id;
               return (
                 <Link
-                  key={c.code}
-                  href={buildUrl({ country: c.code, page: '1' })}
+                  key={g.id || 'all-genres'}
+                  href={buildUrl({ genre: g.id, page: '1' })}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
                     isActive
-                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/40 text-white'
+                      ? 'bg-sky-500/20 border-sky-400/60 text-sky-300'
                       : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                   }`}
                 >
-                  {c.label}
+                  {g.label}
                 </Link>
               );
             })}
@@ -292,11 +362,17 @@ export default async function Home({
       </div>
 
       {mediaItems.length === 0 ? (
-        <div className="w-full flex flex-col items-center justify-center py-24 bg-slate-900/20 border border-slate-800/80 rounded-2xl border-dashed my-6">
+        <div className="w-full flex flex-col items-center justify-center py-20 bg-slate-900/20 border border-slate-800/80 rounded-2xl border-dashed my-6">
           <h3 className="text-base sm:text-lg font-bold text-slate-300 font-mono">No Media Found.</h3>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 text-center max-w-sm px-4">
-            Try resetting some filters or selecting &quot;All Years&quot;.
+            Try resetting some filters or selecting &quot;All&quot;.
           </p>
+          <Link
+            href={type === 'tv' ? '/?type=tv' : '/'}
+            className="mt-4 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition"
+          >
+            Reset All Filters
+          </Link>
         </div>
       ) : (
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
@@ -328,7 +404,7 @@ export default async function Home({
                   <div className="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-amber-400 border border-slate-800">
                     ★ {item.vote_average?.toFixed(1)}
                   </div>
-                  {type === 'movie' && currentPage === 1 && !selectedCountry && !searchQuery && selectedSort === 'new' && (
+                  {type === 'movie' && currentPage === 1 && !selectedCountry && !selectedGenre && !searchQuery && selectedSort === 'new' && (
                     <div className="absolute top-1.5 left-1.5 bg-sky-600 text-white font-mono font-black text-[8px] px-1.5 py-0.5 rounded tracking-wider uppercase">
                       NEW
                     </div>
