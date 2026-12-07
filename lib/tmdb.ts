@@ -10,9 +10,32 @@ export interface MediaItem {
   backdrop_path?: string | null;
   overview?: string;
   vote_average?: number;
+  score?: number;
   release_date?: string;
   first_air_date?: string;
   media_type?: 'movie' | 'tv' | 'anime';
+}
+
+export interface GenreItem {
+  id?: number;
+  mal_id?: number;
+  name: string;
+}
+
+interface JikanAnimeRaw {
+  mal_id: number;
+  title: string;
+  title_english?: string;
+  images?: {
+    webp?: { large_image_url?: string };
+    jpg?: { large_image_url?: string };
+  };
+  trailer?: {
+    images?: { maximum_image_url?: string };
+  };
+  synopsis?: string;
+  score?: number;
+  aired?: { from?: string };
 }
 
 export interface FetchParams {
@@ -41,7 +64,7 @@ export async function getMedia(params: FetchParams = {}): Promise<MediaItem[]> {
   } = params;
 
   try {
-    // --- 1. JALUR ANIME (JIKAN / MYANIMELIST API) ---
+    // 1. JALUR ANIME (JIKAN / MYANIMELIST API)
     if (type === 'anime') {
       const url = query
         ? `${JIKAN_BASE_URL}/anime?q=${encodeURIComponent(query)}&page=${page}&limit=24&sfw=true`
@@ -49,9 +72,9 @@ export async function getMedia(params: FetchParams = {}): Promise<MediaItem[]> {
 
       const res = await fetch(url, { next: { revalidate: 3600 } });
       if (!res.ok) return [];
-      const json = await res.json();
+      const json = (await res.json()) as { data?: JikanAnimeRaw[] };
 
-      return (json.data || []).map((item: any) => ({
+      return (json.data || []).map((item) => ({
         id: item.mal_id,
         title: item.title_english || item.title,
         name: item.title,
@@ -65,16 +88,16 @@ export async function getMedia(params: FetchParams = {}): Promise<MediaItem[]> {
       }));
     }
 
-    // --- 2. JALUR PENCARIAN TMDB (MOVIE / TV) ---
+    // 2. JALUR PENCARIAN TMDB (MOVIE / TV)
     if (query) {
       const url = `${TMDB_BASE_URL}/search/${type}?api_key=${TMDB_API_KEY}&language=${language}&query=${encodeURIComponent(query)}&page=${page}&include_adult=false`;
       const res = await fetch(url, { next: { revalidate: 1800 } });
       if (!res.ok) return [];
-      const json = await res.json();
+      const json = (await res.json()) as { results?: MediaItem[] };
       return json.results || [];
     }
 
-    // --- 3. JALUR DISCOVER / FILTER KOMPREHENSIF TMDB ---
+    // 3. JALUR DISCOVER / FILTER KOMPREHENSIF TMDB
     const isFiltering = Boolean(country || year || genre || sort === 'new');
     if (isFiltering) {
       const sortBy =
@@ -104,16 +127,16 @@ export async function getMedia(params: FetchParams = {}): Promise<MediaItem[]> {
         next: { revalidate: 3600 },
       });
       if (!res.ok) return [];
-      const json = await res.json();
+      const json = (await res.json()) as { results?: MediaItem[] };
       return json.results || [];
     }
 
-    // --- 4. JALUR KATEGORI STANDAR TMDB ---
+    // 4. JALUR KATEGORI STANDAR TMDB
     const endpoint = type === 'tv' && category === 'now_playing' ? 'on_the_air' : category;
     const url = `${TMDB_BASE_URL}/${type}/${endpoint}?api_key=${TMDB_API_KEY}&language=${language}&page=${page}`;
     const res = await fetch(url, { next: { revalidate: 3600 } });
     if (!res.ok) return [];
-    const json = await res.json();
+    const json = (await res.json()) as { results?: MediaItem[] };
     return json.results || [];
   } catch (error) {
     console.error('Error fetching media:', error);
