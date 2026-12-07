@@ -98,35 +98,48 @@ export default async function Home({
         MovieKuy — Streaming Film HD dan Serial TV Subtitle Indonesia Gratis
       </h1>
 
-      <header className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-900 pb-6 mb-8">
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0 select-none">
-          <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800/80 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.15)] group-hover:border-sky-500/50 group-hover:scale-105 transition duration-300">
-            <svg className="w-6 h-6 transform transition duration-500 group-hover:rotate-3" viewBox="0 0 512 512" fill="none">
-              <defs>
-                <linearGradient id="nav_m" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#0284c7" />
-                </linearGradient>
-                <linearGradient id="nav_k" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fbbf24" />
-                  <stop offset="100%" stopColor="#f59e0b" />
-                </linearGradient>
-              </defs>
-              <path d="M 124 364 L 124 148 L 204 248 L 284 148 L 284 364" stroke="url(#nav_m)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 388 148 L 284 256 L 388 364" stroke="url(#nav_k)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-black tracking-wider text-white font-mono">
-              MOVIE<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-amber-400">KUY</span>
-            </span>
-            <span className="text-[9px] tracking-widest text-sky-400/80 font-bold -mt-1 uppercase font-mono">
-              Ultimate Stream
-            </span>
-          </div>
-        </Link>
+      {/* HEADER BERANDA: LOGO DI TENGAH DENGAN UKURAN PROPORSIONAL */}
+      <header className="grid grid-cols-1 md:grid-cols-3 items-center gap-5 border-b border-slate-900 pb-7 mb-8">
+        <div className="hidden md:flex items-center">
+          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800/80 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 select-none">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            HD Stream Hub
+          </span>
+        </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+        <div className="flex justify-center">
+          <Link
+            href="/"
+            className="flex items-center gap-3.5 px-5 py-2.5 rounded-2xl bg-slate-950/90 border border-slate-800/90 shadow-[0_0_32px_rgba(56,189,248,0.16)] hover:border-sky-500/50 transition-all duration-300 group select-none"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#070b14] border border-slate-800 flex items-center justify-center shadow-inner group-hover:scale-105 transition duration-300 shrink-0">
+              <svg className="w-8 h-8 sm:w-9 sm:h-9 transform transition duration-500 group-hover:rotate-3" viewBox="0 0 512 512" fill="none">
+                <defs>
+                  <linearGradient id="nav_m" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#38bdf8" />
+                    <stop offset="100%" stopColor="#0284c7" />
+                  </linearGradient>
+                  <linearGradient id="nav_k" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fbbf24" />
+                    <stop offset="100%" stopColor="#f59e0b" />
+                  </linearGradient>
+                </defs>
+                <path d="M 118 364 L 118 148 L 204 252 L 290 148 L 290 364" stroke="url(#nav_m)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M 396 148 L 290 256 L 396 364" stroke="url(#nav_k)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-2xl sm:text-3xl font-black tracking-wider text-white font-mono leading-none">
+                MOVIE<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-amber-400">KUY</span>
+              </span>
+              <span className="text-[10px] tracking-[0.22em] text-sky-400/90 font-bold mt-1 uppercase font-mono">
+                Ultimate Stream
+              </span>
+            </div>
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-end">
           <div className="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800/80 shrink-0 select-none shadow-sm">
             {languages.map((l) => (
               <Link
@@ -143,7 +156,7 @@ export default async function Home({
             ))}
           </div>
 
-          <form action="/" method="GET" className="w-full sm:w-64 md:w-72 relative">
+          <form action="/" method="GET" className="w-full sm:w-64 md:w-64 relative">
             <input type="hidden" name="type" value={type} />
             {selectedCountry && <input type="hidden" name="country" value={selectedCountry} />}
             {selectedSort && <input type="hidden" name="sort" value={selectedSort} />}
