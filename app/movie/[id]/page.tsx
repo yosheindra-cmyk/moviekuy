@@ -55,7 +55,9 @@ export default async function MovieDetail({
   const sidebarMovies = popularMovies
     .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
-  const recommendedMovies = await getRecommendations('movie', movieId);
+  const resolvedMovieParams = await params;
+  const resolvedMovieId = String(resolvedMovieParams?.id || "").split("-")[0];
+  const recommendedMovies = resolvedMovieId ? await getRecommendations("movie", resolvedMovieId) : [];
 
 
   return (

@@ -40,7 +40,9 @@ export default async function TVDetail({
   const sidebarSeries = popularList
     .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
-  const recommendedSeries = await getRecommendations('tv', tvId);
+  const resolvedTvParams = await params;
+  const resolvedTvId = String(resolvedTvParams?.id || "").split("-")[0];
+  const recommendedSeries = resolvedTvId ? await getRecommendations("tv", resolvedTvId) : [];
 
 
   return (
