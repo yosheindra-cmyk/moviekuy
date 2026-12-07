@@ -8,9 +8,6 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://moviekuy.sociosquad
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: siteUrl,
-  },
   title: {
     default: 'MovieKuy — Streaming Film & TV Series Sub Indo Gratis',
     template: '%s | MovieKuy',
