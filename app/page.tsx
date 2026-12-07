@@ -1,69 +1,347 @@
-import Image from "next/image";
+import { getMedia, MediaItem } from '@/lib/tmdb';
+import Link from 'next/link';
+import AdBanner from '@/components/AdBanner';
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    type?: string;
+    page?: string;
+    q?: string;
+    country?: string;
+    sort?: string;
+    year?: string;
+    lang?: string;
+  }>;
+}) {
+  const sp = await searchParams;
+
+  const typeParam = sp.type;
+  const type: 'movie' | 'tv' | 'anime' =
+    typeParam === 'tv' ? 'tv' : typeParam === 'anime' ? 'anime' : 'movie';
+  const currentPage = parseInt(sp.page || '1', 10);
+  const searchQuery = sp.q || '';
+  const selectedCountry = sp.country || '';
+  const selectedSort = sp.sort || 'popular';
+  const selectedYear = sp.year || '';
+  const selectedLang = sp.lang || 'en-US';
+
+  const mediaItems = await getMedia({
+    type,
+    page: currentPage,
+    query: searchQuery,
+    country: selectedCountry,
+    sort: selectedSort,
+    year: selectedYear,
+    language: selectedLang,
+  });
+
+  const countries = [
+    { code: '', label: 'Semua' },
+    { code: 'US', label: 'Barat / US' },
+    { code: 'KR', label: 'Korea' },
+    { code: 'JP', label: 'Jepang' },
+    { code: 'CN', label: 'China' },
+    { code: 'ID', label: 'Indo' },
+    { code: 'TH', label: 'Thailand' },
+  ];
+
+  const years = ['', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018'];
+
+  const languages = [
+    { code: 'en-US', label: 'EN' },
+    { code: 'id-ID', label: 'ID' },
+  ];
+
+  const buildUrl = (overrides: Record<string, string | undefined>) => {
+    const params = new URLSearchParams();
+    const t = overrides.type !== undefined ? overrides.type : type;
+    if (t && t !== 'movie') params.set('type', t);
+
+    const c = overrides.country !== undefined ? overrides.country : selectedCountry;
+    if (c) params.set('country', c);
+
+    const s = overrides.sort !== undefined ? overrides.sort : selectedSort;
+    if (s && s !== 'popular') params.set('sort', s);
+
+    const y = overrides.year !== undefined ? overrides.year : selectedYear;
+    if (y) params.set('year', y);
+
+    const l = overrides.lang !== undefined ? overrides.lang : selectedLang;
+    if (l && l !== 'en-US') params.set('lang', l);
+
+    const q = overrides.q !== undefined ? overrides.q : searchQuery;
+    if (q) params.set('q', q);
+
+    const p = overrides.page !== undefined ? overrides.page : currentPage.toString();
+    if (p && p !== '1') params.set('page', p);
+
+    const queryString = params.toString();
+    return `/${queryString ? `?${queryString}` : ''}`;
+  };
+
+  const getSectionTitle = () => {
+    if (searchQuery) return `Search Results: "${searchQuery}"`;
+    const sortText = selectedSort === 'new' ? 'New Releases' : 'Popular';
+    const yearText = selectedYear ? ` (${selectedYear})` : '';
+
+    if (selectedCountry) {
+      const cName = countries.find((c) => c.code === selectedCountry)?.label || selectedCountry;
+      return `${sortText}${yearText} — ${cName}`;
+    }
+    if (type === 'movie') return `${sortText}${yearText} — Movies`;
+    if (type === 'tv') return `${sortText}${yearText} — TV Series`;
+    return 'Top Anime List';
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 md:p-8 max-w-7xl mx-auto pb-24">
+      <h1 className="sr-only">
+        MovieKuy — Streaming Film HD, Serial TV, dan Anime Subtitle Indonesia Gratis
+      </h1>
+
+      <header className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-900 pb-6 mb-8">
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0 select-none">
+          <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800/80 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.15)] group-hover:border-sky-500/50 group-hover:scale-105 transition duration-300">
+            <svg className="w-6 h-6 transform transition duration-500 group-hover:rotate-3" viewBox="0 0 512 512" fill="none">
+              <defs>
+                <linearGradient id="nav_m" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#0284c7" />
+                </linearGradient>
+                <linearGradient id="nav_k" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#fbbf24" />
+                  <stop offset="100%" stopColor="#f59e0b" />
+                </linearGradient>
+              </defs>
+              <path d="M 124 364 L 124 148 L 204 248 L 284 148 L 284 364" stroke="url(#nav_m)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M 388 148 L 284 256 L 388 364" stroke="url(#nav_k)" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xl font-black tracking-wider text-white font-mono">
+              MOVIE<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-amber-400">KUY</span>
+            </span>
+            <span className="text-[9px] tracking-widest text-sky-400/80 font-bold -mt-1 uppercase font-mono">
+              Ultimate Stream
+            </span>
+          </div>
+        </Link>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <div className="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800/80 shrink-0 select-none shadow-sm">
+            {languages.map((l) => (
+              <Link
+                key={l.code}
+                href={buildUrl({ lang: l.code, page: '1' })}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition flex items-center gap-1 ${
+                  selectedLang === l.code
+                    ? 'bg-sky-600 text-white shadow-md shadow-sky-900/40'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+
+          <form action="/" method="GET" className="w-full sm:w-64 md:w-72 relative">
+            <input type="hidden" name="type" value={type} />
+            {selectedCountry && <input type="hidden" name="country" value={selectedCountry} />}
+            {selectedSort && <input type="hidden" name="sort" value={selectedSort} />}
+            {selectedYear && <input type="hidden" name="year" value={selectedYear} />}
+            {selectedLang !== 'en-US' && <input type="hidden" name="lang" value={selectedLang} />}
+            <input
+              type="text"
+              name="q"
+              defaultValue={searchQuery}
+              placeholder={`Search ${type === 'movie' ? 'movies' : type === 'tv' ? 'series' : 'anime'}...`}
+              className="w-full bg-slate-950 border border-slate-800 focus:border-sky-500/60 rounded-xl px-4 py-2.5 text-xs font-semibold placeholder-slate-600 outline-none transition text-slate-200"
+            />
+          </form>
+        </div>
+      </header>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+        <div className="flex bg-slate-950/60 p-1 rounded-2xl border border-slate-800 shadow-xl overflow-x-auto no-scrollbar w-fit">
+          <Link href={buildUrl({ type: 'movie', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'movie' ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+            Movies
+          </Link>
+          <Link href={buildUrl({ type: 'tv', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'tv' ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+            TV Series
+          </Link>
+          <Link href={buildUrl({ type: 'anime', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'anime' ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+            Anime
+          </Link>
+        </div>
+
+        <Link href="/explore" className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900 text-xs font-bold text-sky-400 hover:text-sky-300 rounded-xl border border-slate-800/80 hover:border-sky-500/30 transition shadow-md w-full sm:w-auto">
+          Advanced Search Engine
+        </Link>
+      </div>
+
+      {type !== 'anime' && !searchQuery && (
+        <div className="flex flex-col gap-3 mb-6 bg-slate-900/30 p-3.5 rounded-2xl border border-slate-800/80 select-none">
+          <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3 overflow-x-auto no-scrollbar">
+            <span className="text-[10px] font-mono text-slate-400 font-bold uppercase tracking-wider shrink-0 mr-1">
+              SORT BY:
+            </span>
+            <Link
+              href={buildUrl({ sort: 'popular', page: '1' })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
+                selectedSort === 'popular'
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
+                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Popular
+            </Link>
+            <Link
+              href={buildUrl({ sort: 'new', page: '1' })}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
+                selectedSort === 'new'
+                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
+                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+              }`}
             >
-              Learning
-            </a>{" "}
-            center.
+              New Release
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-800/60 pb-3">
+            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1 hidden md:inline">
+              YEAR:
+            </span>
+            {years.map((y) => {
+              const isActive = selectedYear === y;
+              return (
+                <Link
+                  key={y || 'all'}
+                  href={buildUrl({ year: y, page: '1' })}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition border ${
+                    isActive
+                      ? 'bg-sky-600/30 border-sky-400 text-white shadow-sm'
+                      : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {y === '' ? 'All Years' : y}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1 hidden md:inline">
+              COUNTRY:
+            </span>
+            {countries.map((c) => {
+              const isActive = selectedCountry === c.code;
+              return (
+                <Link
+                  key={c.code}
+                  href={buildUrl({ country: c.code, page: '1' })}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition active:scale-95 border ${
+                    isActive
+                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/40 text-white shadow-md shadow-sky-900/20'
+                      : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                  }`}
+                >
+                  {c.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <AdBanner />
+
+      <div className="mb-5 mt-4 flex items-center gap-2 select-none">
+        <span className="w-1.5 h-3.5 bg-sky-500 rounded-sm"></span>
+        <h2 className="text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-slate-300">
+          {getSectionTitle()}
+        </h2>
+      </div>
+
+      {mediaItems.length === 0 ? (
+        <div className="w-full flex flex-col items-center justify-center py-24 bg-slate-900/20 border border-slate-800/80 rounded-2xl border-dashed my-6">
+          <h3 className="text-base sm:text-lg font-bold text-slate-300 font-mono">No Media Found.</h3>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 text-center max-w-sm px-4">
+            Try resetting some filters or selecting &quot;All Years&quot;.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : (
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
+          {mediaItems.map((item: MediaItem) => {
+            const title = item.title || item.name;
+            const poster = item.poster_path
+              ? item.poster_path.startsWith('http')
+                ? item.poster_path
+                : `https://image.tmdb.org/t/p/w500${item.poster_path}`
+              : 'https://via.placeholder.com/500x750?text=No+Poster';
+
+            const releaseYear = (item.release_date || item.first_air_date || 'N/A').split('-')[0];
+            const slugTitle = (title || 'video')
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)+/g, '');
+
+            const itemRoute =
+              type === 'anime'
+                ? `/anime/${item.id}-${slugTitle}`
+                : type === 'tv'
+                ? `/tv/${item.id}-${slugTitle}`
+                : `/movie/${item.id}-${slugTitle}`;
+
+            return (
+              <Link
+                key={item.id}
+                href={itemRoute}
+                className="group bg-slate-900/20 border border-slate-800/80 rounded-xl overflow-hidden hover:border-sky-500/50 transition-all duration-300 flex flex-col relative"
+              >
+                <div className="relative aspect-[2/3] w-full overflow-hidden bg-slate-950">
+                  <img src={poster} alt={title || 'Poster'} loading="lazy" className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
+                  <div className="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-amber-400 border border-slate-800">
+                    ★ {item.vote_average?.toFixed(1)}
+                  </div>
+                  {type === 'movie' && currentPage === 1 && !selectedCountry && !searchQuery && selectedSort === 'new' && (
+                    <div className="absolute top-1.5 left-1.5 bg-sky-600 text-white font-mono font-black text-[8px] px-1.5 py-0.5 rounded tracking-wider uppercase">
+                      NEW
+                    </div>
+                  )}
+                </div>
+                <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between gap-0.5">
+                  <h3 className="text-[11px] sm:text-xs font-bold text-slate-200 group-hover:text-sky-400 truncate transition duration-200">
+                    {title}
+                  </h3>
+                  <span className="text-[9px] font-mono font-semibold text-slate-500 block">
+                    {releaseYear}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </main>
+      )}
+
+      {mediaItems.length > 0 && (
+        <div className="mt-10 pt-6 border-t border-slate-900 flex items-center justify-center gap-2 font-mono text-xs">
+          {currentPage > 1 && (
+            <Link href={buildUrl({ page: (currentPage - 1).toString() })} className="px-4 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-slate-300 hover:text-white transition font-bold">
+              ← Prev
+            </Link>
+          )}
+          <div className="px-4 py-2 bg-slate-950 rounded-xl border border-slate-900 font-bold text-slate-400 text-center select-none shadow-inner">
+            PAGE <span className="text-sky-400 text-sm font-black">{currentPage}</span>
+          </div>
+          {mediaItems.length >= 18 && (
+            <Link href={buildUrl({ page: (currentPage + 1).toString() })} className="px-4 py-2 bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white rounded-xl shadow-md transition font-bold">
+              Next →
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }
