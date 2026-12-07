@@ -41,10 +41,9 @@ export async function GET() {
   let dynamicXml = '';
 
   try {
-    const [movies, tvShows, animes] = await Promise.all([
+    const [movies, tvShows] = await Promise.all([
       getMedia({ type: 'movie', category: 'now_playing' }),
       getMedia({ type: 'tv', category: 'popular' }),
-      getMedia({ type: 'anime' }),
     ]);
 
     (movies || []).forEach((m) => {
@@ -64,17 +63,6 @@ export async function GET() {
   <url>
     <loc>${baseUrl}/tv/${t.id}-${slug}</loc>
     <lastmod>${cleanDate(t.first_air_date)}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>`;
-    });
-
-    (animes || []).forEach((a) => {
-      const slug = slugify(a.title || a.name || 'anime');
-      dynamicXml += `
-  <url>
-    <loc>${baseUrl}/anime/${a.id}-${slug}</loc>
-    <lastmod>${cleanDate(a.first_air_date)}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>`;

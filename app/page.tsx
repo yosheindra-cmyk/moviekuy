@@ -17,9 +17,7 @@ export default async function Home({
 }) {
   const sp = await searchParams;
 
-  const typeParam = sp.type;
-  const type: 'movie' | 'tv' | 'anime' =
-    typeParam === 'tv' ? 'tv' : typeParam === 'anime' ? 'anime' : 'movie';
+  const type: 'movie' | 'tv' = sp.type === 'tv' ? 'tv' : 'movie';
   const currentPage = parseInt(sp.page || '1', 10);
   const searchQuery = sp.q || '';
   const selectedCountry = sp.country || '';
@@ -90,15 +88,14 @@ export default async function Home({
       const cName = countries.find((c) => c.code === selectedCountry)?.label || selectedCountry;
       return `${sortText}${yearText} — ${cName}`;
     }
-    if (type === 'movie') return `${sortText}${yearText} — Movies`;
     if (type === 'tv') return `${sortText}${yearText} — TV Series`;
-    return 'Top Anime List';
+    return `${sortText}${yearText} — Movies`;
   };
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 md:p-8 max-w-7xl mx-auto pb-24">
       <h1 className="sr-only">
-        MovieKuy — Streaming Film HD, Serial TV, dan Anime Subtitle Indonesia Gratis
+        MovieKuy — Streaming Film HD dan Serial TV Subtitle Indonesia Gratis
       </h1>
 
       <header className="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-900 pb-6 mb-8">
@@ -156,7 +153,7 @@ export default async function Home({
               type="text"
               name="q"
               defaultValue={searchQuery}
-              placeholder={`Search ${type === 'movie' ? 'movies' : type === 'tv' ? 'series' : 'anime'}...`}
+              placeholder={`Search ${type === 'tv' ? 'series' : 'movies'}...`}
               className="w-full bg-slate-950 border border-slate-800 focus:border-sky-500/60 rounded-xl px-4 py-2.5 text-xs font-semibold placeholder-slate-600 outline-none transition text-slate-200"
             />
           </form>
@@ -171,9 +168,6 @@ export default async function Home({
           <Link href={buildUrl({ type: 'tv', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'tv' ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
             TV Series
           </Link>
-          <Link href={buildUrl({ type: 'anime', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'anime' ? 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-            Anime
-          </Link>
         </div>
 
         <Link href="/explore" className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900 text-xs font-bold text-sky-400 hover:text-sky-300 rounded-xl border border-slate-800/80 hover:border-sky-500/30 transition shadow-md w-full sm:w-auto">
@@ -181,7 +175,7 @@ export default async function Home({
         </Link>
       </div>
 
-      {type !== 'anime' && !searchQuery && (
+      {!searchQuery && (
         <div className="flex flex-col gap-3 mb-6 bg-slate-900/30 p-3.5 rounded-2xl border border-slate-800/80 select-none">
           <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3 overflow-x-auto no-scrollbar">
             <span className="text-[10px] font-mono text-slate-400 font-bold uppercase tracking-wider shrink-0 mr-1">
@@ -288,11 +282,7 @@ export default async function Home({
               .replace(/(^-|-$)+/g, '');
 
             const itemRoute =
-              type === 'anime'
-                ? `/anime/${item.id}-${slugTitle}`
-                : type === 'tv'
-                ? `/tv/${item.id}-${slugTitle}`
-                : `/movie/${item.id}-${slugTitle}`;
+              type === 'tv' ? `/tv/${item.id}-${slugTitle}` : `/movie/${item.id}-${slugTitle}`;
 
             return (
               <Link
