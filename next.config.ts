@@ -1,17 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: 'image.tmdb.org' },
-      { protocol: 'https', hostname: 'cdn.myanimelist.net' },
-    ],
-  },
   async rewrites() {
     return [
       {
-        source: '/sitemap.xml',
-        destination: '/sitemap',
+        source: '/.well-known/mcp/server-card.json',
+        destination: '/api/mcp-server-card',
       },
     ];
   },
