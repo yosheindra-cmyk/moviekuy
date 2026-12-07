@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import './globals.css';
 import HistatsTracker from '@/components/HistatsTracker';
+import ClickadillaScript from '@/components/ClickadillaScript';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://moviekuy.sociosquad.net';
 
@@ -153,6 +154,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-grow">{children}</div>
 
         <HistatsTracker />
+        <ClickadillaScript />
 
         <Script src="/admanager.js" strategy="afterInteractive" data-cfasync="false" />
 
