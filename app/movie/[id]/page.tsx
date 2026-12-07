@@ -1,4 +1,4 @@
-import { getMovieDetail, getMedia } from '@/lib/tmdb';
+import { getMovieDetail, getMedia, MediaItem, GenreItem } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/VideoPlayer';
 import AdBanner from '@/components/AdBanner';
@@ -52,12 +52,11 @@ export default async function MovieDetail({
   if (!movie) notFound();
 
   const sidebarMovies = popularMovies
-    .filter((item: any) => item.id.toString() !== numericId)
+    .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 pt-6 max-w-7xl mx-auto selection:bg-sky-500 selection:text-white pb-20">
-      {/* TOP NAV BAR 3-KOLOM */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 sm:mb-8 border-b border-slate-800/80 pb-5">
         <div className="w-full sm:w-1/3 flex justify-start">
           <Link
@@ -90,7 +89,6 @@ export default async function MovieDetail({
         </div>
       </div>
 
-      {/* GRID KONTEN UTAMA */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-5">
           <VideoPlayer tmdbId={numericId} title={movie.title} mediaType="movie" />
@@ -105,8 +103,8 @@ export default async function MovieDetail({
             </h1>
 
             <div className="flex flex-wrap gap-2 mb-6">
-              {movie.genres?.map((g: any) => (
-                <span key={g.id} className="bg-slate-800 border border-slate-700/80 px-3 py-1 rounded-full text-[11px] font-semibold text-slate-300 shadow-sm">
+              {movie.genres?.map((g: GenreItem) => (
+                <span key={g.id || g.name} className="bg-slate-800 border border-slate-700/80 px-3 py-1 rounded-full text-[11px] font-semibold text-slate-300 shadow-sm">
                   {g.name}
                 </span>
               ))}
@@ -121,7 +119,6 @@ export default async function MovieDetail({
           </div>
         </div>
 
-        {/* SIDEBAR */}
         <div className="space-y-6">
           <div className="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80 shadow-xl font-mono text-xs space-y-3.5">
             <h3 className="font-bold text-sm font-sans text-white border-b border-slate-800 pb-2.5 mb-3 tracking-wide">
@@ -150,7 +147,7 @@ export default async function MovieDetail({
             </div>
 
             <div className="space-y-3">
-              {sidebarMovies.map((item: any) => {
+              {sidebarMovies.map((item: MediaItem) => {
                 const thumb = item.poster_path
                   ? `https://image.tmdb.org/t/p/w200${item.poster_path}`
                   : 'https://via.placeholder.com/100x150';
@@ -167,7 +164,7 @@ export default async function MovieDetail({
                   >
                     <img
                       src={thumb}
-                      alt={item.title}
+                      alt={item.title || 'Movie'}
                       loading="lazy"
                       className="w-12 h-16 rounded-lg object-cover bg-slate-800 shrink-0 group-hover:scale-105 transition duration-300 shadow-md"
                     />

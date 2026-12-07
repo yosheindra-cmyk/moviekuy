@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { getMedia } from '@/lib/tmdb';
 
 export async function GET() {
