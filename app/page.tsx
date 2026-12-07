@@ -173,51 +173,71 @@ export default async function Home({
         </div>
       </header>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-        <div className="flex bg-slate-950/60 p-1 rounded-2xl border border-slate-800 shadow-xl overflow-x-auto no-scrollbar w-fit">
-          <Link href={buildUrl({ type: 'movie', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'movie' ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-            Movies
-          </Link>
-          <Link href={buildUrl({ type: 'tv', page: '1' })} className={`px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 ${type === 'tv' ? 'bg-sky-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-            TV Series
-          </Link>
+      {/* BARIS 1: TIPE MEDIA, SORT & ADVANCED SEARCH */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex bg-slate-950/80 p-1 rounded-xl border border-slate-800/80 w-fit">
+            <Link
+              href={buildUrl({ type: 'movie', page: '1' })}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                type === 'movie'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Movies
+            </Link>
+            <Link
+              href={buildUrl({ type: 'tv', page: '1' })}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                type === 'tv'
+                  ? 'bg-sky-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              TV Series
+            </Link>
+          </div>
+
+          {!searchQuery && (
+            <div className="flex items-center gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800/70">
+              <Link
+                href={buildUrl({ sort: 'popular', page: '1' })}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  selectedSort === 'popular'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Popular
+              </Link>
+              <Link
+                href={buildUrl({ sort: 'new', page: '1' })}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  selectedSort === 'new'
+                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                New Release
+              </Link>
+            </div>
+          )}
         </div>
 
-        <Link href="/explore" className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900/60 hover:bg-slate-900 text-xs font-bold text-sky-400 hover:text-sky-300 rounded-xl border border-slate-800/80 hover:border-sky-500/30 transition shadow-md w-full sm:w-auto">
+        <Link
+          href="/explore"
+          className="inline-flex items-center justify-center px-3.5 py-2 bg-slate-900/70 hover:bg-slate-900 text-[11px] font-bold text-sky-400 hover:text-sky-300 rounded-xl border border-slate-800/80 hover:border-sky-500/30 transition"
+        >
           Advanced Search Engine
         </Link>
       </div>
 
+      {/* BARIS 2: FILTER TAHUN & NEGARA MENYATU DALAM SATU BARIS RINGKAS */}
       {!searchQuery && (
-        <div className="flex flex-col gap-3 mb-6 bg-slate-900/30 p-3.5 rounded-2xl border border-slate-800/80 select-none">
-          <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3 overflow-x-auto no-scrollbar">
-            <span className="text-[10px] font-mono text-slate-400 font-bold uppercase tracking-wider shrink-0 mr-1">
-              SORT BY:
-            </span>
-            <Link
-              href={buildUrl({ sort: 'popular', page: '1' })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
-                selectedSort === 'popular'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              Popular
-            </Link>
-            <Link
-              href={buildUrl({ sort: 'new', page: '1' })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${
-                selectedSort === 'new'
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-              }`}
-            >
-              New Release
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-800/60 pb-3">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1 hidden md:inline">
+        <div className="mb-4 bg-slate-900/30 px-3 py-2 rounded-xl border border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-2 select-none">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
               YEAR:
             </span>
             {years.map((y) => {
@@ -226,20 +246,20 @@ export default async function Home({
                 <Link
                   key={y || 'all'}
                   href={buildUrl({ year: y, page: '1' })}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold shrink-0 transition border ${
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
                     isActive
-                      ? 'bg-sky-600/30 border-sky-400 text-white shadow-sm'
+                      ? 'bg-sky-600/30 border-sky-400 text-white'
                       : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {y === '' ? 'All Years' : y}
+                  {y === '' ? 'All' : y}
                 </Link>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1 hidden md:inline">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <span className="text-[10px] font-mono text-slate-500 font-bold uppercase tracking-wider shrink-0 mr-1">
               COUNTRY:
             </span>
             {countries.map((c) => {
@@ -248,9 +268,9 @@ export default async function Home({
                 <Link
                   key={c.code}
                   href={buildUrl({ country: c.code, page: '1' })}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition active:scale-95 border ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 transition border ${
                     isActive
-                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/40 text-white shadow-md shadow-sky-900/20'
+                      ? 'bg-gradient-to-r from-sky-600 to-blue-600 border-sky-400/40 text-white'
                       : 'bg-slate-950/80 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                   }`}
                 >
