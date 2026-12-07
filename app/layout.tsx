@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'MovieKuy Network' }],
   creator: 'MovieKuy',
   icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon.ico',
-    apple: '/favicon.ico',
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
   verification: {
     google: 'KODE_VERIFIKASI_GOOGLE_KAMU',
