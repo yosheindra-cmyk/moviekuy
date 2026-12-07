@@ -9,10 +9,24 @@ interface AdBannerProps {
 
 export default function AdBanner({ bannerId = '412898' }: AdBannerProps) {
   const pathname = usePathname();
-  const [mountKey, setMountKey] = useState(0);
+  const [slotKey, setSlotKey] = useState(0);
 
   useEffect(() => {
-    setMountKey((prev) => prev + 1);
+    setSlotKey((k) => k + 1);
+    const timer = setTimeout(() => {
+      const win = window as unknown as {
+        a3klsam?: { init?: (id: number) => void };
+      };
+      if (win.a3klsam && typeof win.a3klsam.init === 'function') {
+        try {
+          win.a3klsam.init(110789);
+        } catch {
+          // Abaikan jika sudah aktif
+        }
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   return (
@@ -21,9 +35,9 @@ export default function AdBanner({ bannerId = '412898' }: AdBannerProps) {
         Advertisement
       </span>
       <div
-        key={`${bannerId}-${mountKey}`}
+        key={`${bannerId}-${pathname}-${slotKey}`}
         data-banner-id={bannerId}
-        className="w-full min-h-[60px] max-w-[728px] rounded-xl bg-slate-950/60 border border-slate-800/70 flex items-center justify-center overflow-hidden"
+        className="w-full min-h-[90px] max-w-[728px] rounded-xl bg-slate-950/60 border border-slate-800/70 flex items-center justify-center overflow-hidden"
       />
     </div>
   );
