@@ -1,10 +1,11 @@
-import { getTVDetail, getMedia, MediaItem, GenreItem } from '@/lib/tmdb';
-import { getRecommendations } from '@/lib/tmdb';
+import { getTVDetail, getMedia, getRecommendations, MediaItem, GenreItem } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/VideoPlayer';
 import AdBanner from '@/components/AdBanner';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://moviekuy.sociosquad.net';
 
 export async function generateMetadata({
   params,
@@ -13,12 +14,50 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const tv = await getTVDetail(id.split('-')[0]);
-  if (!tv) return { title: 'Series Tidak Ditemukan' };
+  const pageUrl = `${siteUrl}/tv/${id}`;
+
+  if (!tv) {
+    return {
+      title: 'Series Tidak Ditemukan',
+      alternates: { canonical: pageUrl },
+    };
+  }
 
   const year = tv.first_air_date ? ` (${tv.first_air_date.split('-')[0]})` : '';
+  const title = `${tv.name}${year}`;
+  const description = tv.overview || `Streaming serial TV ${tv.name} kualitas HD di MovieKuy.`;
+  const imagePath = tv.backdrop_path || tv.poster_path;
+  const imageUrl = imagePath
+    ? `https://image.tmdb.org/t/p/w1280${imagePath}`
+    : `${siteUrl}/icon.svg`;
+
   return {
-    title: `${tv.name}${year}`,
-    description: tv.overview || `Streaming serial TV ${tv.name} kualitas HD di MovieKuy.`,
+    title,
+    description,
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      type: 'video.tv_show',
+      url: pageUrl,
+      title,
+      description,
+      siteName: 'MovieKuy',
+      images: [
+        {
+          url: imageUrl,
+          width: 1280,
+          height: 720,
+          alt: tv.name || 'TV Series',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [imageUrl],
+    },
   };
 }
 
@@ -30,9 +69,10 @@ export default async function TVDetail({
   const { id } = await params;
   const numericId = id.split('-')[0];
 
-  const [tv, popularList] = await Promise.all([
+  const [tv, popularList, recommendedSeries] = await Promise.all([
     getTVDetail(numericId),
     getMedia({ type: 'tv', category: 'popular' }),
+    getRecommendations('tv', numericId),
   ]);
 
   if (!tv) notFound();
@@ -40,10 +80,6 @@ export default async function TVDetail({
   const sidebarSeries = popularList
     .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
-  const resolvedTvParams = await params;
-  const resolvedTvId = String(resolvedTvParams?.id || "").split("-")[0];
-  const recommendedSeries = resolvedTvId ? await getRecommendations("tv", resolvedTvId) : [];
-
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 pt-6 max-w-7xl mx-auto selection:bg-sky-500 selection:text-white pb-20">
@@ -184,7 +220,7 @@ export default async function TVDetail({
           </div>
         </div>
       </div>
-    
+
       {/* REKOMENDASI SERIAL TV TERKAIT */}
       {Array.isArray(recommendedSeries) && recommendedSeries.length > 0 && (
         <section className="mt-12 pt-8 border-t border-slate-900">
@@ -197,17 +233,17 @@ export default async function TVDetail({
 
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
             {recommendedSeries.map((item: MediaItem) => {
-              const recTitle = item.name || item.title || "Series";
+              const recTitle = item.name || item.title || 'Series';
               const recPoster = item.poster_path
-                ? item.poster_path.startsWith("http")
+                ? item.poster_path.startsWith('http')
                   ? item.poster_path
                   : `https://image.tmdb.org/t/p/w500${item.poster_path}`
-                : "https://via.placeholder.com/500x750?text=No+Poster";
-              const recYear = (item.first_air_date || item.release_date || "N/A").split("-")[0];
+                : 'https://via.placeholder.com/500x750?text=No+Poster';
+              const recYear = (item.first_air_date || item.release_date || 'N/A').split('-')[0];
               const recSlug = recTitle
                 .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/(^-|-$)+/g, "");
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)+/g, '');
 
               return (
                 <Link
@@ -223,7 +259,7 @@ export default async function TVDetail({
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-amber-400 border border-slate-800">
-                      ★ {item.vote_average?.toFixed(1) || "N/A"}
+                      ★ {item.vote_average?.toFixed(1) || 'N/A'}
                     </div>
                   </div>
                   <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between gap-0.5">
