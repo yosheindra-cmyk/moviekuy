@@ -16,32 +16,51 @@ interface VideoPlayerProps {
   seasons?: Season[];
 }
 
+type ServerKey = 'vidlink' | 'vidsrcxyz' | 'embedsu' | 'vidsrcto' | 'autoembed';
+
 export default function VideoPlayer({
   tmdbId,
   title = 'Stream',
   mediaType = 'movie',
   seasons = [],
 }: VideoPlayerProps) {
-  const validSeasons = seasons.filter((s) => s.season_number > 0 && s.episode_count > 0);
-  const [server, setServer] = useState<'vidlink' | 'vidsrc' | 'embedsu'>('vidlink');
-  const [season, setSeason] = useState<number>(validSeasons[0]?.season_number || 1);
+  const usableSeasons = seasons.filter((s) => s.season_number >= 1);
+  const [server, setServer] = useState<ServerKey>('vidlink');
+  const [season, setSeason] = useState<number>(usableSeasons[0]?.season_number || 1);
   const [episode, setEpisode] = useState<number>(1);
   const [theaterMode, setTheaterMode] = useState<boolean>(false);
 
-  const currentSeasonObj = validSeasons.find((s) => s.season_number === season);
-  const totalEpisodes = currentSeasonObj?.episode_count || 12;
+  const currentSeasonObj = usableSeasons.find((s) => s.season_number === season);
+  const totalEpisodes =
+    currentSeasonObj && currentSeasonObj.episode_count > 0
+      ? currentSeasonObj.episode_count
+      : 12;
 
   const getEmbedUrl = () => {
     if (mediaType === 'tv') {
       if (server === 'vidlink') return `https://vidlink.pro/tv/${tmdbId}/${season}/${episode}`;
-      if (server === 'vidsrc') return `https://vidsrc.xyz/embed/tv/${tmdbId}/${season}-${episode}`;
-      return `https://embed.su/embed/tv/${tmdbId}/${season}/${episode}`;
+      if (server === 'vidsrcxyz') return `https://vidsrc.xyz/embed/tv/${tmdbId}/${season}-${episode}`;
+      if (server === 'embedsu') return `https://embed.su/embed/tv/${tmdbId}/${season}/${episode}`;
+      if (server === 'vidsrcto') return `https://vidsrc.to/embed/tv/${tmdbId}/${season}/${episode}`;
+      return `https://player.autoembed.cc/embed/tv/${tmdbId}/${season}/${episode}`;
     }
 
     if (server === 'vidlink') return `https://vidlink.pro/movie/${tmdbId}`;
-    if (server === 'vidsrc') return `https://vidsrc.xyz/embed/movie/${tmdbId}`;
-    return `https://embed.su/embed/movie/${tmdbId}`;
+    if (server === 'vidsrcxyz') return `https://vidsrc.xyz/embed/movie/${tmdbId}`;
+    if (server === 'embedsu') return `https://embed.su/embed/movie/${tmdbId}`;
+    if (server === 'vidsrcto') return `https://vidsrc.to/embed/movie/${tmdbId}`;
+    return `https://player.autoembed.cc/embed/movie/${tmdbId}`;
   };
+
+  const embedUrl = getEmbedUrl();
+
+  const servers: { id: ServerKey; label: string }[] = [
+    { id: 'vidlink', label: 'Server 1 (VidLink)' },
+    { id: 'vidsrcxyz', label: 'Server 2 (VidSrc XYZ)' },
+    { id: 'embedsu', label: 'Server 3 (Embed.su)' },
+    { id: 'vidsrcto', label: 'Server 4 (VidSrc TO)' },
+    { id: 'autoembed', label: 'Server 5 (AutoEmbed)' },
+  ];
 
   return (
     <div className={`space-y-3 ${theaterMode ? 'relative z-30' : ''}`}>
@@ -51,18 +70,12 @@ export default function VideoPlayer({
           <span className="text-[10px] font-mono font-bold uppercase text-slate-400 mr-1">
             SERVER:
           </span>
-          {(
-            [
-              { id: 'vidlink', label: 'Server 1 (HD)' },
-              { id: 'vidsrc', label: 'Server 2 (Fast)' },
-              { id: 'embedsu', label: 'Server 3 (Backup)' },
-            ] as const
-          ).map((srv) => (
+          {servers.map((srv) => (
             <button
               key={srv.id}
               type="button"
               onClick={() => setServer(srv.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold transition cursor-pointer ${
                 server === srv.id
                   ? 'bg-sky-600 text-white shadow-sm'
                   : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -73,13 +86,23 @@ export default function VideoPlayer({
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setTheaterMode((prev) => !prev)}
-          className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-950 hover:bg-slate-800 text-amber-400 border border-slate-800 transition cursor-pointer"
-        >
-          {theaterMode ? 'Exit Theater' : 'Theater Mode'}
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href={embedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-slate-950 hover:bg-slate-800 text-sky-400 border border-slate-800 transition"
+          >
+            Buka Tab Baru ↗
+          </a>
+          <button
+            type="button"
+            onClick={() => setTheaterMode((prev) => !prev)}
+            className="px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold bg-slate-950 hover:bg-slate-800 text-amber-400 border border-slate-800 transition cursor-pointer"
+          >
+            {theaterMode ? 'Exit Theater' : 'Theater Mode'}
+          </button>
+        </div>
       </div>
 
       {/* Area Player + Watermark Logo */}
@@ -97,23 +120,29 @@ export default function VideoPlayer({
 
         <iframe
           key={`${server}-${tmdbId}-${season}-${episode}`}
-          src={getEmbedUrl()}
+          src={embedUrl}
           title={title}
           className="w-full h-full border-0"
           allowFullScreen
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           referrerPolicy="origin"
         />
       </div>
 
+      {/* Catatan Bantuan Bila Video Tidak Muncul */}
+      <p className="text-[11px] font-mono text-slate-500 px-1">
+        Tips: Jika video tidak tampil pada musim/episode tertentu (misalnya Season 2), coba ganti server di atas atau klik &ldquo;Buka Tab Baru&rdquo;. Ketersediaan stream bergantung pada provider embed eksternal.
+      </p>
+
       {/* Pemilih Season & Episode untuk TV Series */}
       {mediaType === 'tv' && (
         <div className="bg-slate-900/40 border border-slate-800/80 p-4 rounded-2xl space-y-3">
-          {validSeasons.length > 0 && (
+          {usableSeasons.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-mono font-bold uppercase text-slate-400 mr-1">
                 SEASON:
               </span>
-              {validSeasons.map((s) => (
+              {usableSeasons.map((s) => (
                 <button
                   key={s.id}
                   type="button"
