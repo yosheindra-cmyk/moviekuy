@@ -1,32 +1,52 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
-interface AdBannerProps {
-  bannerId?: string;
+const ADSTERRA_KEY = '4697ca18c4c3f96d3c9ec662aed8af80';
+const ADSTERRA_SRC = `https://bancadeltempoidea.org/22/${ADSTERRA_KEY}`;
+
+declare global {
+  interface Window {
+    atOptions?: {
+      key: string;
+      format: string;
+      height: number;
+      width: number;
+      params: Record<string, unknown>;
+    };
+  }
 }
 
-export default function AdBanner({ bannerId = '412898' }: AdBannerProps) {
+export default function AdBanner() {
   const pathname = usePathname();
-  const [slotKey, setSlotKey] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setSlotKey((k) => k + 1);
-    const timer = setTimeout(() => {
-      const win = window as unknown as {
-        a3klsam?: { init?: (id: number) => void };
-      };
-      if (win.a3klsam && typeof win.a3klsam.init === 'function') {
-        try {
-          win.a3klsam.init(110789);
-        } catch {
-          // Abaikan jika sudah aktif
-        }
-      }
-    }, 300);
+    const container = containerRef.current;
+    if (!container) return;
 
-    return () => clearTimeout(timer);
+    container.innerHTML = '';
+
+    window.atOptions = {
+      key: ADSTERRA_KEY,
+      format: 'iframe',
+      height: 60,
+      width: 468,
+      params: {},
+    };
+
+    const script = document.createElement('script');
+    script.src = ADSTERRA_SRC;
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    container.appendChild(script);
+
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.innerHTML = '';
+      }
+    };
   }, [pathname]);
 
   return (
@@ -34,11 +54,9 @@ export default function AdBanner({ bannerId = '412898' }: AdBannerProps) {
       <span className="text-[9px] font-mono uppercase tracking-widest text-slate-600 mb-1.5 select-none">
         Advertisement
       </span>
-      <div
-        key={`${bannerId}-${pathname}-${slotKey}`}
-        data-banner-id={bannerId}
-        className="w-full min-h-[90px] max-w-[728px] rounded-xl bg-slate-950/60 border border-slate-800/70 flex items-center justify-center overflow-hidden"
-      />
+      <div className="w-full max-w-[468px] min-h-[60px] rounded-xl bg-slate-950/60 border border-slate-800/70 flex items-center justify-center overflow-hidden">
+        <div ref={containerRef} className="w-[468px] max-w-full h-[60px] flex items-center justify-center" />
+      </div>
     </div>
   );
 }
