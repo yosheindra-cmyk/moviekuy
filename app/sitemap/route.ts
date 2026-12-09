@@ -19,10 +19,15 @@ export async function GET() {
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">`;
 
+  const today = () => new Date().toISOString().split('T')[0];
+
   const cleanDate = (dateStr?: string) => {
-    if (!dateStr || dateStr === 'N/A') return new Date().toISOString().split('T')[0];
+    if (!dateStr || dateStr === 'N/A') return today();
     const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? new Date().toISOString().split('T')[0] : d.toISOString().split('T')[0];
+    if (isNaN(d.getTime()) || d.getUTCFullYear() < 2000) {
+      return today();
+    }
+    return d.toISOString().split('T')[0];
   };
 
   const staticPages = ['', '/explore', '/dmca'];
