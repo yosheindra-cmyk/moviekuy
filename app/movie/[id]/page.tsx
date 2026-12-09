@@ -1,5 +1,4 @@
-import { getMovieDetail, getMedia, MediaItem, GenreItem } from '@/lib/tmdb';
-import { getRecommendations } from '@/lib/tmdb';
+import { getMovieDetail, getMedia, getRecommendations, MediaItem, GenreItem } from '@/lib/tmdb';
 import { notFound } from 'next/navigation';
 import VideoPlayer from '@/components/VideoPlayer';
 import AdBanner from '@/components/AdBanner';
@@ -45,20 +44,23 @@ export default async function MovieDetail({
   const { id } = await params;
   const numericId = id.split('-')[0];
 
-  const [movie, popularMovies] = await Promise.all([
+  const [movie, popularMovies, recommendedMovies] = await Promise.all([
     getMovieDetail(numericId),
     getMedia({ type: 'movie', category: 'popular' }),
+    numericId ? getRecommendations('movie', numericId) : Promise.resolve([]),
   ]);
 
   if (!movie) notFound();
 
-  const sidebarMovies = popularMovies
+  const sidebarMovies = (popularMovies || [])
     .filter((item: MediaItem) => item.id.toString() !== numericId)
     .slice(0, 5);
-  const resolvedMovieParams = await params;
-  const resolvedMovieId = String(resolvedMovieParams?.id || "").split("-")[0];
-  const recommendedMovies = resolvedMovieId ? await getRecommendations("movie", resolvedMovieId) : [];
 
+  const backdropUrl = movie.backdrop_path
+    ? `https://image.tmdb.org/t/p/w780${movie.backdrop_path}`
+    : movie.poster_path
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+    : undefined;
 
   return (
     <div className="min-h-screen bg-[#070b14] text-white p-4 sm:p-6 pt-6 max-w-7xl mx-auto selection:bg-sky-500 selection:text-white pb-20">
@@ -88,7 +90,7 @@ export default async function MovieDetail({
         </div>
 
         <div className="w-full sm:w-1/3 hidden sm:flex justify-end">
-          <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-500 hover:text-sky-400 transition bg-slate-950/40 px-3.5 py-2 rounded-xl border border-slate-900 hover:border-slate-800">
+          <Link href="/explore" className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-400 hover:text-sky-400 transition bg-slate-950/40 px-3.5 py-2 rounded-xl border border-slate-900 hover:border-slate-800">
             🔍 Cari Judul Lain
           </Link>
         </div>
@@ -96,9 +98,14 @@ export default async function MovieDetail({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-5">
-          <VideoPlayer tmdbId={numericId} title={movie.title} mediaType="movie" />
+          <VideoPlayer
+            tmdbId={numericId}
+            title={movie.title}
+            mediaType="movie"
+            backdropUrl={backdropUrl}
+          />
 
-          <div className="w-full">
+          <div className="w-full min-h-[60px] flex items-center justify-center overflow-hidden">
             <AdBanner />
           </div>
 
@@ -109,15 +116,15 @@ export default async function MovieDetail({
 
             <div className="flex flex-wrap gap-2 mb-6">
               {movie.genres?.map((g: GenreItem) => (
-                <span key={g.id || g.name} className="bg-slate-800 border border-slate-700/80 px-3 py-1 rounded-full text-[11px] font-semibold text-slate-300 shadow-sm">
+                <span key={g.id || g.name} className="bg-slate-800 border border-slate-700/80 px-3 py-1 rounded-full text-[11px] font-semibold text-slate-200 shadow-sm">
                   {g.name}
                 </span>
               ))}
             </div>
 
-            <h3 className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-widest font-mono">
+            <h2 className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-widest font-mono">
               Sinopsis Film
-            </h3>
+            </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
               {movie.overview || 'Sinopsis untuk film ini belum tersedia.'}
             </p>
@@ -126,29 +133,29 @@ export default async function MovieDetail({
 
         <div className="space-y-6">
           <div className="bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80 shadow-xl font-mono text-xs space-y-3.5">
-            <h3 className="font-bold text-sm font-sans text-white border-b border-slate-800 pb-2.5 mb-3 tracking-wide">
+            <h2 className="font-bold text-sm font-sans text-white border-b border-slate-800 pb-2.5 mb-3 tracking-wide">
               📊 DETAIL INFO
-            </h3>
+            </h2>
             <div className="flex justify-between">
-              <span className="text-slate-500">RILIS</span>
+              <span className="text-slate-400">RILIS</span>
               <span className="text-white font-bold">{movie.release_date || 'N/A'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">DURASI</span>
+              <span className="text-slate-400">DURASI</span>
               <span className="text-white font-bold">{movie.runtime || 0} Menit</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">RATING</span>
+              <span className="text-slate-400">RATING</span>
               <span className="text-amber-400 font-bold">★ {movie.vote_average?.toFixed(1) || 'N/A'} / 10</span>
             </div>
           </div>
 
           <div className="bg-slate-900/40 p-5 rounded-2xl border border-slate-800/80 shadow-xl">
             <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-800">
-              <span className="text-base animate-bounce">🔥</span>
-              <h3 className="font-bold text-xs font-mono uppercase tracking-wider text-slate-200">
+              <span className="text-base" aria-hidden="true">🔥</span>
+              <h2 className="font-bold text-xs font-mono uppercase tracking-wider text-slate-200">
                 Film Populer Lainnya
-              </h3>
+              </h2>
             </div>
 
             <div className="space-y-3">
@@ -170,14 +177,16 @@ export default async function MovieDetail({
                     <img
                       src={thumb}
                       alt={item.title || 'Movie'}
+                      width={48}
+                      height={64}
                       loading="lazy"
                       className="w-12 h-16 rounded-lg object-cover bg-slate-800 shrink-0 group-hover:scale-105 transition duration-300 shadow-md"
                     />
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-slate-200 group-hover:text-sky-400 truncate transition">
+                      <h3 className="text-xs font-bold text-slate-200 group-hover:text-sky-400 truncate transition">
                         {item.title}
-                      </h4>
-                      <div className="flex items-center gap-2 mt-1.5 font-mono text-[10px] text-slate-500">
+                      </h3>
+                      <div className="flex items-center gap-2 mt-1.5 font-mono text-[10px] text-slate-400">
                         <span className="text-amber-400 font-bold">★ {item.vote_average?.toFixed(1)}</span>
                         <span>•</span>
                         <span>{item.release_date?.split('-')[0] || 'N/A'}</span>
@@ -190,7 +199,7 @@ export default async function MovieDetail({
           </div>
         </div>
       </div>
-    
+
       {/* REKOMENDASI FILM TERKAIT */}
       {Array.isArray(recommendedMovies) && recommendedMovies.length > 0 && (
         <section className="mt-12 pt-8 border-t border-slate-900">
@@ -203,17 +212,17 @@ export default async function MovieDetail({
 
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-4">
             {recommendedMovies.map((item: MediaItem) => {
-              const recTitle = item.title || item.name || "Movie";
+              const recTitle = item.title || item.name || 'Movie';
               const recPoster = item.poster_path
-                ? item.poster_path.startsWith("http")
+                ? item.poster_path.startsWith('http')
                   ? item.poster_path
                   : `https://image.tmdb.org/t/p/w500${item.poster_path}`
-                : "https://via.placeholder.com/500x750?text=No+Poster";
-              const recYear = (item.release_date || item.first_air_date || "N/A").split("-")[0];
+                : 'https://via.placeholder.com/500x750?text=No+Poster';
+              const recYear = (item.release_date || item.first_air_date || 'N/A').split('-')[0];
               const recSlug = recTitle
                 .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/(^-|-$)+/g, "");
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)+/g, '');
 
               return (
                 <Link
@@ -225,18 +234,20 @@ export default async function MovieDetail({
                     <img
                       src={recPoster}
                       alt={recTitle}
+                      width={300}
+                      height={450}
                       loading="lazy"
                       className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-1.5 right-1.5 bg-black/80 backdrop-blur-md px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-amber-400 border border-slate-800">
-                      ★ {item.vote_average?.toFixed(1) || "N/A"}
+                      ★ {item.vote_average?.toFixed(1) || 'N/A'}
                     </div>
                   </div>
                   <div className="p-2 sm:p-2.5 flex-1 flex flex-col justify-between gap-0.5">
                     <h3 className="text-[11px] sm:text-xs font-bold text-slate-200 group-hover:text-sky-400 truncate transition duration-200">
                       {recTitle}
                     </h3>
-                    <span className="text-[9px] font-mono font-semibold text-slate-500 block">
+                    <span className="text-[9px] font-mono font-semibold text-slate-400 block">
                       {recYear}
                     </span>
                   </div>
